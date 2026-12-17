@@ -1,0 +1,44 @@
+name: Update dependencies
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-dependencies
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Check pinned versions
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check for updates
+        id: check
+        run: bash .github/scripts/update-dependencies.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Create or update pull request
+        if: steps.check.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.DEPS_PAT || github.token }}
+          branch: deps/dockerfile-updates
+          delete-branch: true
+          add-paths: Dockerfile
+          commit-message: 'chore(deps): update ${{ steps.check.outputs.names }}'
+          title: 'chore(deps): update ${{ steps.check.outputs.names }}'
+          body-path: ${{ runner.temp }}/deps-body.md
+          labels: dependencies
