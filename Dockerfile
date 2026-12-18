@@ -11,7 +11,7 @@ LABEL maintainer="Butiá Labs <mecairam@butialabs.com>" \
     org.opencontainers.image.licenses="MIT"
 
 ARG PHP_VERSION=8.4
-ARG PHP_PACKAGE_VERSION=8.4.29-1~deb13u1
+ARG PHP_PACKAGE_VERSION=8.4.29-1+debsuryorg13.1+1
 ARG NGINX_VERSION=1.26.3-3+deb13u12
 ARG VALKEY_VERSION=8.1.1+dfsg1-3+deb13u3
 ARG COMPOSER_VERSION=2.11.4
